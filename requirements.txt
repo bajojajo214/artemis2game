@@ -1,0 +1,7 @@
+wgpu==0.33.0
+rendercanvas==3.1.1
+glfw==2.11.1
+numpy==2.5.5
+pillow==13.0.0
+cffi==2.1.1
+pycparser==3.12

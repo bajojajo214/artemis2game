@@ -1,0 +1,48 @@
+name: Artemis II 1.0.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Zbuduj instalatory i sprawdź archiwum
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          bash zbuduj_instalator.sh
+          bash dist/instaluj_artemis.sh --sprawdz
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orion
+          path: dist/*
+          compression-level: 0
+          retention-days: 1
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: orion
+          path: dist
+      - name: Opublikuj wersję 1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Artemis II • Orion 1.0.0" \
+            --notes "Misja księżycowa, planetarium, nowy bus i odświeżona grafika. Linux x86_64 — pobierz instaluj_artemis.sh lub AppImage. Windows x64 — pobierz instalator EXE. Wersję Windows sprawdzono w Wine. Instrukcja i sterowanie są w README."

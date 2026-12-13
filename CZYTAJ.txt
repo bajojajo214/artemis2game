@@ -1,0 +1,26 @@
+ARTEMIS II • ORION    1.0.0
+Gra fanowska, niezwiązana z NASA.
+
+Enter rozpoczyna pełną misję. Klawisze 2–4 pozwalają wybrać etap,
+5 otwiera grę po sieci lokalnej, 6 otwiera widok planet.
+W menu naciśnij F1, aby sprawdzić sterowanie. G zmienia jakość obrazu,
+T zmienia porę dnia, N zmienia imię. F11 włącza pełny ekran, M zmienia
+stan dźwięku. F2 w trakcie misji lub w planetarium przełącza HUD.
+
+Ruch postaci — WASD, Shift bieg, spacja skok, E interakcja, V widok.
+Bus — W przyspiesza, S hamuje i cofa, A i D skręcają, spacja hamuje.
+Kamera — przeciągnij myszą z wciśniętym lewym przyciskiem, użyj
+kółka do zbliżania. Na planetach wybieraj obiekty klawiszami 1–8.
+Kokpit — wykonaj zadania od 1 do 5. Podczas startu obserwuj podpowiedzi.
+Przy grze przez Wi-Fi używajcie tej samej wersji gry.
+
+Linux x86_64 — uruchom bash instaluj_artemis.sh bez sudo.
+Aby usunąć grę, użyj bash instaluj_artemis.sh --usun.
+Wersja AppImage działa osobno po nadaniu prawa wykonywania.
+Bez FUSE uruchom ./Artemis-II-x86_64.AppImage --appimage-extract-and-run
+Windows x64 — użyj instalatora i otwórz Artemis II z menu Start.
+Potrzebny jest sterownik graficzny obsługiwany przez WGPU.
+Gra przechowuje ustawienia i rekord osobno od programu.
+Kod i skrypty — https://github.com/bajojajo214/artemis2game
+Kod gry i modele na licencji MIT, fonty na warunkach w DejaVu-LICENSE.txt.
+Biblioteki i interpreter mają osobne licencje w pakiecie.
