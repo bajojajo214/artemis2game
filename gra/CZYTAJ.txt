@@ -1,4 +1,4 @@
-ARTEMIS II • ORION    1.0.0
+ARTEMIS II • ORION
 Gra fanowska, niezwiązana z NASA.
 
 Enter rozpoczyna pełną misję. Klawisze 2–4 pozwalają wybrać etap,
@@ -14,6 +14,8 @@ kółka do zbliżania. Na planetach wybieraj obiekty klawiszami 1–8.
 Kokpit — wykonaj zadania od 1 do 5. Podczas startu obserwuj podpowiedzi.
 Przy grze przez Wi-Fi używajcie tej samej wersji gry.
 
+Do instalacji i pierwszego startu AppImage potrzebny jest internet.
+Instalatory pobierają grę z GitHuba i sprawdzają sumę SHA-256.
 Linux x86_64 — uruchom bash instaluj_artemis.sh bez sudo.
 Aby usunąć grę, użyj bash instaluj_artemis.sh --usun.
 Wersja AppImage działa osobno po nadaniu prawa wykonywania.

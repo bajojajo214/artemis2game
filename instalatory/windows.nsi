@@ -2,7 +2,7 @@ Unicode true
 Target amd64-unicode
 !include "MUI2.nsh"
 Name "Artemis II - Orion"
-OutFile "Artemis-II-Windows-x64.exe"
+OutFile "gra-windows-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Artemis-II-Orion"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -31,7 +31,7 @@ Section "Artemis II"
     CreateShortcut "$SMPROGRAMS\Artemis II.lnk" "$INSTDIR\game\pythonw.exe" '-B "$INSTDIR\game\gra\start.py"' "$INSTDIR\game\orion.ico"
     WriteUninstaller "$INSTDIR\Odinstaluj.exe"
     WriteRegStr HKCU "${REG}" "DisplayName" "Artemis II - Orion"
-    WriteRegStr HKCU "${REG}" "DisplayVersion" "1.0.0"
+    WriteRegStr HKCU "${REG}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${REG}" "DisplayIcon" "$INSTDIR\game\orion.ico"
     WriteRegStr HKCU "${REG}" "UninstallString" '"$INSTDIR\Odinstaluj.exe"'
 SectionEnd

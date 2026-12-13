@@ -1,37 +1,57 @@
-name: Artemis II 1.0.0
+name: Artemis II • Budowanie i publikacja
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/release.yml']
+    paths:
+      - gra/**
+      - instalatory/**
+      - zbuduj_instalator.sh
+      - LICENSE
+      - .github/workflows/release.yml
+
 permissions:
   contents: read
+concurrency:
+  group: artemis-release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  ORION_VERSION: 1.1.${{ github.run_number }}
+  ORION_REPO: ${{ github.repository }}
+
 jobs:
   package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Zbuduj instalatory i sprawdź archiwum
+      - name: Przygotuj narzędzia
         run: |
+          if ! command -v clang || ! command -v ld.lld; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
           python3 -m venv .venv
+      - name: Zbuduj trzy instalatory i dwa pakiety gry
+        run: |
           source .venv/bin/activate
           bash zbuduj_instalator.sh
-          bash dist/instaluj_artemis.sh --sprawdz
-          cd dist
-          sha256sum --check SHA256SUMS.txt
+      - name: Sprawdź instalację, sumy SHA-256 i obsługę uszkodzonej paczki
+        run: bash instalatory/test_linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: orion
           path: dist/*
           compression-level: 0
-          retention-days: 1
+          retention-days: 2
+
   release:
     if: github.ref == 'refs/heads/main'
     needs: package
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -39,10 +59,41 @@ jobs:
         with:
           name: orion
           path: dist
-      - name: Opublikuj wersję 1.0.0
+      - name: Opublikuj wydanie i sprawdź pobieranie z GitHuba
         env:
           GH_TOKEN: ${{ github.token }}
+        working-directory: dist
         run: |
-          gh release create v1.0.0 dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Artemis II • Orion 1.0.0" \
-            --notes "Misja księżycowa, planetarium, nowy bus i odświeżona grafika. Linux x86_64 — pobierz instaluj_artemis.sh lub AppImage. Windows x64 — pobierz instalator EXE. Wersję Windows sprawdzono w Wine. Instrukcja i sterowanie są w README."
+          sha256sum --check SHA256SUMS.txt
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$ORION_VERSION"
+          cat > ../opis.md <<EOF
+          Pobierz **jeden plik**. Po uruchomieniu sam pobierze grę z tego wydania i sprawdzi jej sumę SHA-256.
+
+          * [Windows x64 — instalator EXE]($base/Artemis-II-Windows-x64.exe)
+          * [Linux x86_64 — instalator SH]($base/instaluj_artemis.sh)
+          * [Linux x86_64 — AppImage]($base/Artemis-II-x86_64.AppImage)
+
+          Internet jest potrzebny podczas instalacji lub pierwszego startu AppImage. Pliki gra-linux-x64.tar.gz oraz gra-windows-x64.exe pobierają się automatycznie. [Instrukcja i kod gry](https://github.com/$GITHUB_REPOSITORY/tree/v$ORION_VERSION#readme)
+          EOF
+          gh release create "v$ORION_VERSION" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Artemis II • Orion $ORION_VERSION" --notes-file ../opis.md --latest
+          bash instaluj_artemis.sh --sprawdz
+  windows:
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pobierz EXE i sprawdź instalację w systemie Windows
+        shell: pwsh
+        run: |
+          $uri = "https://github.com/$env:ORION_REPO/releases/download/v$env:ORION_VERSION"
+          Invoke-WebRequest "$uri/Artemis-II-Windows-x64.exe" -OutFile setup.exe -MaximumRetryCount 3
+          Invoke-WebRequest "$uri/SHA256SUMS.txt" -OutFile SHA256SUMS.txt -MaximumRetryCount 3
+          $sha = (Get-FileHash setup.exe).Hash.ToLowerInvariant()
+          if ((Get-Content SHA256SUMS.txt) -notcontains "$sha  Artemis-II-Windows-x64.exe") { throw "SHA-256 EXE" }
+          $process = Start-Process .\setup.exe -ArgumentList "/S" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Błąd instalacji $($process.ExitCode)" }
+          $game = "$env:LOCALAPPDATA\Programs\Artemis-II-Orion\game"
+          if (!(Test-Path "$game\gra\start.py")) { throw "Brak plików gry" }
+          & "$game\python.exe" -B -c "import wgpu, numpy, PIL, start"
+          if ($LASTEXITCODE -ne 0) { throw "Brak bibliotek gry" }

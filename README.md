@@ -7,14 +7,16 @@
 
 | Windows x64 | Linux x86_64 | Linux x86_64 bez instalacji |
 | :---: | :---: | :---: |
-| **[Pobierz instalator EXE](https://github.com/bajojajo214/artemis2game/releases/download/v1.0.0/Artemis-II-Windows-x64.exe)** | **[Pobierz instalator SH](https://github.com/bajojajo214/artemis2game/releases/download/v1.0.0/instaluj_artemis.sh)** | **[Pobierz AppImage](https://github.com/bajojajo214/artemis2game/releases/download/v1.0.0/Artemis-II-x86_64.AppImage)** |
+| **[Pobierz instalator EXE](https://github.com/bajojajo214/artemis2game/releases/latest/download/Artemis-II-Windows-x64.exe)** | **[Pobierz instalator SH](https://github.com/bajojajo214/artemis2game/releases/latest/download/instaluj_artemis.sh)** | **[Pobierz AppImage](https://github.com/bajojajo214/artemis2game/releases/latest/download/Artemis-II-x86_64.AppImage)** |
 
 <p align="center">
-  <a href="https://github.com/bajojajo214/artemis2game/releases/tag/v1.0.0">Wydanie 1.0.0</a> ·
-  <a href="https://github.com/bajojajo214/artemis2game/releases/download/v1.0.0/SHA256SUMS.txt">Sumy SHA-256</a> ·
+  <a href="https://github.com/bajojajo214/artemis2game/releases/latest">Najnowsze wydanie</a> ·
+  <a href="https://github.com/bajojajo214/artemis2game/releases/latest/download/SHA256SUMS.txt">Sumy SHA-256</a> ·
   <a href="#instalacja">Instalacja</a> ·
   <a href="#sterowanie">Sterowanie</a>
 </p>
+
+**Wybierz jeden plik.** Po uruchomieniu pobierze grę z GitHuba i sprawdzi sumę SHA-256. Kod źródłowy znajdziesz w [folderze gra](gra/).
 
 | Przejazd załogi | Orion na orbicie |
 | :---: | :---: |
@@ -61,7 +63,11 @@ Wybierz **6** w menu, żeby obejrzeć Układ Słoneczny w 3D. Klawiszami **1–8
 
 ## Instalacja
 
-Wybierz jeden z trzech pakietów na górze strony. Każdy zawiera Pythona i biblioteki gry. Potrzebujesz sterowników graficznych zgodnych z WGPU, na Linuksie z obsługą Vulkan.
+Internet jest potrzebny podczas instalacji lub pierwszego uruchomienia AppImage. Gra pobiera się wraz z Pythonem i bibliotekami (ok. 54 MB na Linuksie i 24 MB na Windows). Później możesz grać offline. Pliki `gra-linux-x64.tar.gz` i `gra-windows-x64.exe` są przeznaczone dla instalatorów i pobiorą się automatycznie.
+
+Każdy instalator pobiera przypisaną do niego wersję. Aby zaktualizować grę, zamknij ją i uruchom nowy plik z linków u góry strony.
+
+Potrzebujesz sterowników graficznych zgodnych z WGPU. Na Linuksie potrzebne są też Vulkan, Bash, `curl` lub `wget`, `tar`, `gzip` i `sha256sum`.
 
 **Windows** — otwórz `Artemis-II-Windows-x64.exe`, przejdź przez instalator i wybierz **Artemis II** w menu Start.
 
@@ -73,7 +79,7 @@ bash instaluj_artemis.sh
 
 Skrót znajdziesz w menu aplikacji. Polecenie `bash instaluj_artemis.sh --usun` odinstaluje grę i zachowa rekord.
 
-**Linux z AppImage** — w katalogu z pobranym plikiem wykonaj oba polecenia.
+**Linux z AppImage** — w katalogu z pobranym plikiem wykonaj oba polecenia. AppImage zapisuje pobraną grę w `$XDG_CACHE_HOME/artemis2-appimage` (domyślnie `~/.cache/artemis2-appimage`). Po wyczyszczeniu pamięci podręcznej pobierze ją ponownie.
 
 ```bash
 chmod +x Artemis-II-x86_64.AppImage
@@ -91,60 +97,69 @@ Jeśli w systemie brakuje FUSE, uruchom AppImage w ten sposób lub wybierz insta
 
 Dźwięk na Linuksie wymaga jednego z programów `pw-play`, `paplay` lub `aplay`.
 
-Wersję linuksową sprawdzono na CachyOS. Instalację i uruchomienie wersji Windows sprawdzono w Wine. Test na natywnym Windows pozostaje do wykonania.
+Wersję linuksową sprawdzono na CachyOS. [GitHub Actions](https://github.com/bajojajo214/artemis2game/actions/workflows/release.yml) testuje pobieranie pakietu na Linuksie oraz instalację i wczytanie bibliotek na Windows.
 
 </details>
 
 ## Dla twórców
 
+- [gra/](gra/) — kod gry, shadery, modele 3D, fonty i testy sterowania.
+- [instalatory/](instalatory/) — skrypty tworzące SH, AppImage i EXE.
+- [release.yml](.github/workflows/release.yml) — automatyczne budowanie i publikacja w GitHub Releases.
+
 <details>
 <summary>Uruchomienie z kodu i testy</summary>
 
-Sklonuj repozytorium lub pobierz je przez **Code → Download ZIP**. W katalogu projektu utwórz środowisko z Pythonem 3.13 lub 3.14.
+Sklonuj repozytorium lub pobierz je przez **Code → Download ZIP**. Otwórz terminal w katalogu głównym projektu. Użyj Pythona 3.13 lub 3.14.
 
 **Linux**
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python start.py
+.venv/bin/python -m pip install -r gra/requirements.txt
+.venv/bin/python gra/start.py
 ```
 
 **Windows PowerShell**
 
 ```powershell
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe start.py
+.\.venv\Scripts\python.exe -m pip install -r gra/requirements.txt
+.\.venv\Scripts\python.exe gra/start.py
 ```
 
-Użyj tego samego interpretera do uruchomienia `test_ruchu.py`, który sprawdza ruch postaci i dojazd do wyrzutni. Aby sprawdzić kilka scen w oknie gry, uruchom `start.py` z argumentem `--test`. Gra zamknie się po teście.
+Użyj tego samego interpretera do uruchomienia `gra/test_ruchu.py`, który sprawdza ruch postaci i dojazd do wyrzutni. Aby sprawdzić kilka scen w oknie gry, uruchom `gra/start.py` z argumentem `--test`. Gra zamknie się po teście.
 
 </details>
 
 <details>
 <summary>Modele w Blenderze, shadery i budowanie instalatorów</summary>
 
-Scena [Orion.blend](Orion.blend) zawiera bus, koła oraz elementy hełmu i plecaka. Gra wczytuje siatki z [orion.npz](orion.npz). Za oświetlenie, planety i efekty obrazu odpowiadają shadery [scena.wgsl](scena.wgsl) i [obraz.wgsl](obraz.wgsl).
+Scena [Orion.blend](gra/Orion.blend) zawiera bus, koła oraz elementy hełmu i plecaka. Gra wczytuje siatki z [orion.npz](gra/orion.npz). Za oświetlenie, planety i efekty obrazu odpowiadają shadery [scena.wgsl](gra/scena.wgsl) i [obraz.wgsl](gra/obraz.wgsl).
 
 **Zapisz kopię ręcznych zmian w Blenderze.** Poniższe polecenie generuje od nowa i nadpisuje oba pliki modeli.
 
 ```bash
-blender -b --factory-startup --python-exit-code 1 --python blender_modele.py
+blender -b --factory-startup --python-exit-code 1 --python gra/blender_modele.py
 ```
 
-Do zbudowania pakietów na Linuksie x86_64 potrzebujesz Pythona, pip, curl, binutils i tar.
+Po zmianach w `gra/`, `instalatory/`, `zbuduj_instalator.sh`, `LICENSE` lub konfiguracji wydania na gałęzi `main` GitHub Actions automatycznie tworzy nowe wydanie. Można je też uruchomić ręcznie w zakładce **Actions**. Zmiana samego README nie tworzy wydania.
+
+Do lokalnego budowania na Linuksie x86_64 potrzebujesz Pythona, pip, curl, binutils, tar, xz, a dla Windows również Clang i LLD. Przykładowe polecenia z katalogu głównego projektu
 
 ```bash
-bash zbuduj_instalator.sh
+ORION_VERSION=1.1.0 bash zbuduj_instalator.sh
+bash instalatory/test_linux.sh
 ```
 
-Skrypt pobiera narzędzia i biblioteki, sprawdza sumy SHA-256 archiwów narzędzi i zapisuje pakiety w `dist/`. Dopisz argument `linux` lub `windows`, żeby zbudować pakiety dla jednego systemu.
+Skrypt pobiera narzędzia i biblioteki, sprawdza sumy SHA-256 archiwów narzędzi i zapisuje wynik w `dist/`. Dopisz argument `linux` lub `windows`, żeby zbudować pakiety dla jednego systemu.
+
+Lokalny test korzysta z przygotowanej paczki. Aby instalatory mogły pobrać grę przez internet, opublikuj pliki z tego samego budowania w wydaniu z tagiem `v<ORION_VERSION>`. Przy budowaniu dla własnego repozytorium ustaw `ORION_REPO=właściciel/repozytorium`. GitHub Actions ustawia obie zmienne automatycznie.
 
 </details>
 
 ## Licencja
 
-Kod gry i autorskie modele są dostępne na [licencji MIT](LICENSE). Fonty DejaVu mają [osobną licencję](DejaVu-LICENSE.txt).
+Kod gry i autorskie modele są dostępne na [licencji MIT](LICENSE). Fonty DejaVu mają [osobną licencję](gra/DejaVu-LICENSE.txt).
 
 Artemis II · Orion to niezależna gra fanowska niezwiązana z NASA.
