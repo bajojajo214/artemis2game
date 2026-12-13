@@ -104,7 +104,7 @@ def assets(dest):
 def clean(path):
     if path.exists():
         shutil.rmtree(path)
-    path.mkdir()
+    path.mkdir(parents=True)
 
 
 def linux():
